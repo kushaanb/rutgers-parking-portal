@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CampusPark — Smart Parking Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Scanline overlay -->
+  <div class="scanlines"></div>
+  <div class="grid-bg"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <span class="logo-icon">🅿</span>
+      <div class="logo-text">
+        <span class="logo-main">CAMPUSPARK</span>
+        <span class="logo-sub">SMART PARKING SYSTEM v2.4</span>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill">
+        <span class="stat-dot green"></span>
+        <span id="hdr-available">47</span> AVAILABLE
+      </div>
+      <div class="stat-pill">
+        <span class="stat-dot red"></span>
+        <span id="hdr-occupied">73</span> OCCUPIED
+      </div>
+      <div class="stat-pill">
+        <span class="stat-dot yellow"></span>
+        <span id="hdr-pct">39%</span> FULL
+      </div>
+    </div>
+    <div class="live-badge">
+      <span class="pulse-dot"></span>
+      LIVE · <span id="clock">--:--:-- --</span>
+    </div>
+  </header>
+
+  <!-- Smart Suggestion Banner -->
+  <div class="suggestion-banner" id="suggestion-banner">
+    <span class="suggest-icon">⭐</span>
+    <div class="suggest-text">
+      <span class="suggest-label">SMART SUGGESTION</span>
+      <span class="suggest-detail" id="suggest-detail">Nearest available spot: <strong id="suggest-spot">L1 · A-01</strong> — 12m from entrance</span>
+    </div>
+    <button class="btn-navigate" id="btn-navigate" onclick="navigateToSuggested()">NAVIGATE →</button>
+  </div>
+
+  <main>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <h3 class="section-title">FLOOR OVERVIEW</h3>
+        <div class="floor-cards">
+          <div class="floor-card active" id="floor-card-1" onclick="switchFloor(1)">
+            <div class="fc-header">
+              <span class="fc-label">LEVEL 1</span>
+              <span class="fc-count" id="fc-count-1">0 / 40</span>
+            </div>
+            <div class="fc-bar-track">
+              <div class="fc-bar" id="fc-bar-1" style="width:0%"></div>
+            </div>
+            <span class="fc-pct" id="fc-pct-1">0% free</span>
+          </div>
+          <div class="floor-card" id="floor-card-2" onclick="switchFloor(2)">
+            <div class="fc-header">
+              <span class="fc-label">LEVEL 2</span>
+              <span class="fc-count" id="fc-count-2">0 / 40</span>
+            </div>
+            <div class="fc-bar-track">
+              <div class="fc-bar" id="fc-bar-2" style="width:0%"></div>
+            </div>
+            <span class="fc-pct" id="fc-pct-2">0% free</span>
+          </div>
+          <div class="floor-card" id="floor-card-3" onclick="switchFloor(3)">
+            <div class="fc-header">
+              <span class="fc-label">LEVEL 3</span>
+              <span class="fc-count" id="fc-count-3">0 / 40</span>
+            </div>
+            <div class="fc-bar-track">
+              <div class="fc-bar" id="fc-bar-3" style="width:0%"></div>
+            </div>
+            <span class="fc-pct" id="fc-pct-3">0% free</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Timer Panel -->
+      <div class="sidebar-section" id="timer-panel" style="display:none">
+        <h3 class="section-title">⏱ ACTIVE SESSION</h3>
+        <div class="timer-card">
+          <div class="timer-spot-label" id="timer-spot-label">—</div>
+          <div class="timer-display" id="timer-display">00:00:00</div>
+          <div class="timer-bar-track">
+            <div class="timer-bar" id="timer-bar"></div>
+          </div>
+          <div class="timer-limit-label">2-HOUR LIMIT</div>
+          <div class="timer-warning" id="timer-warning" style="display:none">⚠ APPROACHING LIMIT</div>
+          <button class="btn-release" onclick="releaseSpot()">RELEASE SPOT</button>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="sidebar-section">
+        <h3 class="section-title">LEGEND</h3>
+        <div class="legend-items">
+          <div class="legend-item"><span class="leg-box green"></span> Available</div>
+          <div class="legend-item"><span class="leg-box red"></span> Occupied</div>
+          <div class="legend-item"><span class="leg-box gold"></span> Reserved</div>
+          <div class="legend-item"><span class="leg-box your-spot"></span> Your Spot</div>
+          <div class="legend-item"><span class="leg-box suggested"></span> Suggested</div>
+        </div>
+      </div>
+
+      <!-- Parking History -->
+      <div class="sidebar-section">
+        <h3 class="section-title">SESSION HISTORY</h3>
+        <div class="history-list" id="history-list">
+          <div class="history-empty">No sessions yet</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <section class="map-section">
+      <!-- Floor Tabs -->
+      <div class="floor-tabs">
+        <button class="floor-tab active" id="tab-1" onclick="switchFloor(1)">LEVEL 1</button>
+        <button class="floor-tab" id="tab-2" onclick="switchFloor(2)">LEVEL 2</button>
+        <button class="floor-tab" id="tab-3" onclick="switchFloor(3)">LEVEL 3</button>
+      </div>
+
+      <!-- 3D Map Container -->
+      <div class="map-wrapper">
+        <div class="map-controls">
+          <button class="ctrl-btn" onclick="zoomIn()" title="Zoom In">＋</button>
+          <button class="ctrl-btn" onclick="zoomOut()" title="Zoom Out">－</button>
+          <button class="ctrl-btn" onclick="resetView()" title="Reset View">⟳</button>
+          <button class="ctrl-btn" id="auto-rotate-btn" onclick="toggleAutoRotate()" title="Toggle Rotation">▶</button>
+        </div>
+        <div class="map-canvas-wrap" id="map-canvas-wrap">
+          <canvas id="parkingCanvas"></canvas>
+        </div>
+        <div class="map-hint">Drag to rotate · Scroll to zoom · Click spot to select</div>
+      </div>
+
+      <!-- Spot Action Panel -->
+      <div class="action-panel" id="action-panel" style="display:none">
+        <div class="action-info">
+          <span class="action-spot-id" id="action-spot-id">L1-A01</span>
+          <span class="action-spot-status" id="action-spot-status">AVAILABLE</span>
+        </div>
+        <div class="action-meta" id="action-meta">Distance from entrance: <strong id="action-distance">—</strong></div>
+        <button class="btn-park" id="btn-park" onclick="parkHere()">🅿 PARK HERE</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Notification Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/map3d.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
